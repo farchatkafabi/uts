@@ -1,0 +1,176 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+
+public class quiz {
+    static String[] namakendaraan = {
+        "1.Honda Brio", "2.Honda Beat",  "3.Yamaha R15", "4.Kawasaki Ninja"
+    };
+
+    static String[] jeniskendaraan = {
+        "Mobil","Motor","Motor","Motor"
+    };
+
+    static String[] infokendaraan = {
+        "7kursi","Matic","Sport","Sport"
+    };
+
+    static long[] tarifperhari = {300000, 200000, 350000, 150000};
+
+    static int[] unitkendaraan = {3,2,5,3};
+
+    static String[] kondisi_kendaraan = {
+        "baik","baik","baik","rusak"
+    };
+
+    static String cekSyarat(int indeks, int hari) {
+        if (indeks < 0 || indeks >= namakendaraan.length) {
+            return "Indeks kendaraan tidak valid.";
+        }
+        if (unitkendaraan[indeks] < 1) {
+            return "Unit kendaraan tersebut sudah tidak tersedia.";
+        }
+        if (!kondisi_kendaraan[indeks].equalsIgnoreCase("baik")) {
+            return "Kondisi kendaraan tidak baik dan tidak dapat disewa.";
+        }
+        if (hari < 1) {
+            return "Lama sewa harus minimal 1 hari.";
+        }
+        return "OK";
+    }
+
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        String ulang;
+        ArrayList<String> rekapNama = new ArrayList<>();
+        ArrayList<String> rekapKendaraan = new ArrayList<>();
+        ArrayList<Integer> rekapHari = new ArrayList<>();
+        ArrayList<Long> rekapTotal = new ArrayList<>();
+        ArrayList<String> rekapStatus = new ArrayList<>();
+        ArrayList<String> rekapAlasan = new ArrayList<>();
+
+        do {
+            System.out.println("=== DAFTAR KENDARAAN ===");
+            for (int i = 0; i < namakendaraan.length; i++) {
+                System.out.println(namakendaraan[i]);
+                System.out.println(" Jenis: " + jeniskendaraan[i]);
+                System.out.println(" Info: " + infokendaraan[i]);
+                System.out.println(" Tarif per hari: Rp " + tarifperhari[i]);
+                System.out.println(" Unit: " + unitkendaraan[i] + " unit");
+                System.out.println(" Kondisi: " + kondisi_kendaraan[i]);
+                System.out.println();
+            }
+
+            System.out.print("Nama penyewa: ");
+            String namaPenyewa = input.nextLine();
+
+            System.out.print("Pilih nomor kendaraan (1-" + namakendaraan.length + "): ");
+            int pilihan = input.nextInt();
+
+            if (pilihan < 1 || pilihan > namakendaraan.length) {
+                String alasan = "Pilihan kendaraan tidak valid.";
+                System.out.println(alasan);
+                rekapNama.add(namaPenyewa);
+                rekapKendaraan.add("-");
+                rekapHari.add(0);
+                rekapTotal.add(0L);
+                rekapStatus.add("Gagal");
+                rekapAlasan.add(alasan);
+                input.nextLine();
+                System.out.print("Sewa lagi? (y/n): ");
+                ulang = input.nextLine();
+                continue;
+            }
+
+            int index = pilihan - 1;
+            System.out.print("Lama sewa (hari): ");
+            int lamaSewa = input.nextInt();
+
+            String hasilCek = cekSyarat(index, lamaSewa);
+            if (!hasilCek.equals("OK")) {
+                System.out.println(hasilCek);
+                rekapNama.add(namaPenyewa);
+                rekapKendaraan.add(namakendaraan[index].substring(namakendaraan[index].indexOf(".") + 2));
+                rekapHari.add(lamaSewa);
+                rekapTotal.add(0L);
+                rekapStatus.add("Gagal");
+                rekapAlasan.add(hasilCek);
+                input.nextLine();
+                System.out.print("Sewa lagi? (y/n): ");
+                ulang = input.nextLine();
+                continue;
+            }
+
+            String kendaraanDipilih = namakendaraan[index].substring(namakendaraan[index].indexOf(".") + 2);
+            long tambahanPerHari = 0;
+
+            if (jeniskendaraan[index].equalsIgnoreCase("Mobil")
+                    && infokendaraan[index].contains("7kursi")) {
+                tambahanPerHari = 50000;
+            } else if (jeniskendaraan[index].equalsIgnoreCase("Motor")
+                    && infokendaraan[index].equalsIgnoreCase("Sport")) {
+                tambahanPerHari = 25000;
+            }
+
+            long subtotal = (tarifperhari[index] + tambahanPerHari) * lamaSewa;
+            long diskon = lamaSewa >= 5 ? subtotal * 10 / 100 : 0;
+            long totalHarga = subtotal - diskon;
+
+            rekapNama.add(namaPenyewa);
+            rekapKendaraan.add(kendaraanDipilih);
+            rekapHari.add(lamaSewa);
+            rekapTotal.add(totalHarga);
+            rekapStatus.add("Berhasil");
+            rekapAlasan.add("-");
+            unitkendaraan[index]--;
+
+            System.out.println("================================");
+            System.out.println("       STRUK SEWA KENDARAAN");
+            System.out.println("================================");
+            System.out.println("Nama penyewa : " + namaPenyewa);
+            System.out.println("Kendaraan    : " + kendaraanDipilih);
+            System.out.println("Lama sewa    : " + lamaSewa + " hari");
+            System.out.println("Tarif/hari   : Rp " + tarifperhari[index]);
+            System.out.println("Tambahan/hari: Rp " + tambahanPerHari);
+            System.out.println("Sisa unit    : " + unitkendaraan[index] + " unit");
+            System.out.println("Subtotal     : Rp " + subtotal);
+            System.out.println("Diskon       : Rp " + diskon);
+            System.out.println("--------------------------------");
+            System.out.println("TOTAL        : Rp " + totalHarga);
+            System.out.println("================================");
+            System.out.println("Terima kasih telah menyewa!");
+
+            input.nextLine();
+            System.out.print("\nSewa lagi? (y/n): ");
+            ulang = input.nextLine();
+        } while (ulang.equalsIgnoreCase("y") || ulang.equalsIgnoreCase("ya"));
+
+        if (!rekapNama.isEmpty()) {
+            long totalPendapatan = 0;
+            int jumlahBerhasil = 0;
+            System.out.println("\n========== REKAP TRANSAKSI ==========");
+            for (int i = 0; i < rekapNama.size(); i++) {
+                System.out.print((i + 1) + ". " + rekapNama.get(i)
+                        + " | " + rekapKendaraan.get(i)
+                        + " | " + rekapHari.get(i) + " hari"
+                        + " | " + rekapStatus.get(i));
+
+                if (rekapStatus.get(i).equals("Berhasil")) {
+                    System.out.println(" | Rp " + rekapTotal.get(i));
+                    totalPendapatan += rekapTotal.get(i);
+                    jumlahBerhasil++;
+                } else {
+                    System.out.println(" | Alasan: " + rekapAlasan.get(i));
+                }
+            }
+            System.out.println("--------------------------------------");
+            System.out.println("Jumlah transaksi : " + rekapNama.size());
+            System.out.println("Transaksi berhasil: " + jumlahBerhasil);
+            System.out.println("Transaksi gagal   : " + (rekapNama.size() - jumlahBerhasil));
+            System.out.println("Total pendapatan : Rp " + totalPendapatan);
+            System.out.println("======================================");
+        }
+
+        input.close();
+    }
+}
+ 
